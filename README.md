@@ -15,7 +15,8 @@ Click **Use this template** to make your choir's repository, then follow Korista
 - `.github/dependabot.yml`: opens a pull request when Korista has a new release.
 
 Your settings (choir name, colours, Supabase and Cloudflare details) are GitHub variables and
-secrets in this repository, not files. The list is in the guide and at the top of
+secrets in this repository, not files. They are not copied from the template: this template
+repository has its own, because it also runs Korista's public demo (Korista's `docs/DEMO.md`). The list is in the guide and at the top of
 `deploy.yml`.
 
 ## Deploying
