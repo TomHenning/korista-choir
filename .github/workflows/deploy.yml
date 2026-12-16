@@ -1,0 +1,55 @@
+# Deploys your choir's installation of Korista (https://github.com/TomHenning/korista) with
+# Korista's deploy action at the release pinned below: it runs Korista's tests, copies the
+# files in branding/ over the default logo and icons, and deploys the site (Cloudflare Pages)
+# and the files Worker. Dependabot proposes new Korista releases as pull requests; read the
+# release note and run its upgrade steps before merging.
+#
+# Settings (Settings -> Secrets and variables -> Actions; see README.md):
+#   secret    CLOUDFLARE_API_TOKEN
+#   variables CLOUDFLARE_ACCOUNT_ID, VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY,
+#             VITE_FILES_API_URL, VITE_VAPID_PUBLIC_KEY, APP_ORIGIN, VAPID_SUBJECT,
+#             PAGES_PROJECT, WORKER_NAME, R2_BUCKET
+#   optional  VITE_CHOIR_NAME, VITE_CHOIR_SHORT_NAME, VITE_BRAND_COLOR, VITE_BRAND_COLOR_DARK
+# Until CLOUDFLARE_ACCOUNT_ID is set, the deploy is skipped.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: vars.CLOUDFLARE_ACCOUNT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: TomHenning/korista/deploy@ba8ed7b21730f53a2cd957b079d62037f584bfdf # v0.10.0
+        env:
+          BRANDING_DIR: ${{ github.workspace }}/branding
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_FILES_API_URL: ${{ vars.VITE_FILES_API_URL }}
+          VITE_VAPID_PUBLIC_KEY: ${{ vars.VITE_VAPID_PUBLIC_KEY }}
+          VITE_CHOIR_NAME: ${{ vars.VITE_CHOIR_NAME }}
+          VITE_CHOIR_SHORT_NAME: ${{ vars.VITE_CHOIR_SHORT_NAME }}
+          VITE_BRAND_COLOR: ${{ vars.VITE_BRAND_COLOR }}
+          VITE_BRAND_COLOR_DARK: ${{ vars.VITE_BRAND_COLOR_DARK }}
+          APP_ORIGIN: ${{ vars.APP_ORIGIN }}
+          VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
+          PAGES_PROJECT: ${{ vars.PAGES_PROJECT }}
+          WORKER_NAME: ${{ vars.WORKER_NAME }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}

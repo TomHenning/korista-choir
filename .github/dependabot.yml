@@ -1,0 +1,21 @@
+# Keeps the GitHub Actions in the deploy workflow up to date, Korista included: a new Korista
+# release comes as its own pull request (read its release note before merging). Other actions
+# wait 7 days before they are proposed and come grouped.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Oslo
+    cooldown:
+      default-days: 7
+      exclude: ["TomHenning/korista*"]
+    groups:
+      korista:
+        patterns: ["TomHenning/korista*"]
+      actions:
+        update-types: [minor, patch]
+        exclude-patterns: ["TomHenning/korista*"]
