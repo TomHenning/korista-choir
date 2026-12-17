@@ -37,7 +37,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: TomHenning/korista/deploy@7322f17c744f764d2a458183815e116007b8affe # v0.11.0
+      - uses: TomHenning/korista/deploy@78564ff91d252bb31b9727323443c65303ed8a7b # v0.11.1
         env:
           BRANDING_DIR: ${{ github.workspace }}/branding
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
